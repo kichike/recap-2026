@@ -1,0 +1,81 @@
+<!doctype html><html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'self'; frame-src 'self' blob:; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="theme-color" content="#09071a"><title>Private recap</title>
+<style>
+*{box-sizing:border-box}html{background:#09071a;color-scheme:dark}body{margin:0;color:#fff4ff;font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:24px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 2% 5%,#6e35b868,transparent 58%),radial-gradient(ellipse at 98% 90%,#b83c8c42,transparent 58%),#09071a}
+.panel{width:min(440px,100%);padding:38px 30px;background:linear-gradient(140deg,#ffffff16,#ffffff06);border-radius:29px;border:1px solid #ffffff30;border-top-color:#ffffff65;box-shadow:0 20px 70px #0007,0 0 42px #9564ec26;backdrop-filter:blur(16px);text-align:center;animation:enter .8s cubic-bezier(.15,.7,.3,1)}
+@keyframes enter{from{opacity:0;transform:translateY(17px) scale(.98)}to{opacity:1;transform:none}}
+.lock{display:grid;place-items:center;margin:0 auto 20px;width:62px;height:62px;border-radius:20px;background:linear-gradient(140deg,#a991fb,#db80cc);color:#281335;box-shadow:0 0 32px #c08cf45a}.lock svg{width:26px;height:26px}
+.eyebrow{font:12px ui-monospace,Menlo,monospace;letter-spacing:.13em;color:#d4bdf5;text-transform:uppercase}h1{font-size:clamp(34px,6vw,43px);line-height:1.04;letter-spacing:-.05em;margin:12px 0 14px}p{color:#c6bbd9;font-size:15px;line-height:1.55;margin-bottom:24px}
+form{text-align:left}label{font:12px ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:#b9a6d4;display:block;margin:0 0 8px}input{width:100%;height:52px;color:#fff;font:20px system-ui;letter-spacing:.16em;background:#100b23a8;border:1px solid #ffffff27;border-radius:15px;padding:8px 14px;outline:none;transition:border-color .2s,box-shadow .3s}input:focus{border-color:#d6b1ff;box-shadow:0 0 18px #9863e74a}button{width:100%;height:50px;border:1px solid #f1d0ff80;background:linear-gradient(130deg,#b99eff,#ed87c4);color:#20112d;font:700 15px system-ui;cursor:pointer;border-radius:15px;margin-top:12px;box-shadow:0 0 22px #cb7dc63b}button:disabled{opacity:.55;cursor:not-allowed}#status{display:block;color:#ffbddb;min-height:23px;margin-top:12px;text-align:center;font-size:13px}
+footer{margin-top:16px;font:11px ui-monospace,Menlo,monospace;color:#aa98c8;line-height:1.55}iframe{display:none;width:100vw;height:100vh;height:100dvh;border:0;background:#09071a}body.unlocked iframe{display:block}body.unlocked main{display:none}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head>
+<body><main id="gate"><div class="panel"><div class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></div>
+<span class="eyebrow">ЛИЧНАЯ ИСТОРИЯ</span><h1>Только для двоих.</h1><p>Введите ваш пароль, чтобы открыть зашифрованную историю.</p>
+<form id="form" autocomplete="off"><label for="pw">Пароль</label><input id="pw" type="password" inputmode="numeric" autocomplete="off" required placeholder="••••••••" maxlength="128"><button id="submit" type="submit">Открыть историю</button><small id="status" role="status" aria-live="polite"></small></form><footer>Расшифровка происходит только в браузере.<br>Не передавайте секретную ссылку посторонним.</footer>
+</div></main><iframe id="story" title="Приватная история" sandbox="allow-scripts allow-downloads" allow="autoplay" referrerpolicy="no-referrer"></iframe>
+<script>
+/* Original, generated-in-browser ambient score; no sampled audio. */
+function makeRecapAudio(){
+ const A=window.AudioContext||window.webkitAudioContext;
+ let ctx,master,echo,wet,enabled=true,running=false,timer=null,next=0,measure=0,chapter=0;
+ const chords=[[45,52,55,59],[41,48,52,55],[48,55,59,62],[43,50,52,57],[45,52,55,60],[41,48,55,57],[48,52,55,62],[43,50,57,59]];
+ const patterns=[[0,2,1,3],[2,1,3,2],[1,3,2,0],[0,2,3,1],[3,1,2,0],[1,2,0,3],[2,3,1,0],[3,2,0,1]];
+ const hz=n=>440*Math.pow(2,(n-69)/12);
+ function prepare(){
+   if(!A)return false;
+   if(!ctx){ctx=new A();master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);
+    echo=ctx.createDelay(.7);echo.delayTime.value=.34;wet=ctx.createGain();wet.gain.value=.18;echo.connect(wet);wet.connect(master);
+    const fb=ctx.createGain();fb.gain.value=.21;echo.connect(fb);fb.connect(echo);
+   }
+   if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+   return true;
+ }
+ function tone(note,t,len,volume,type='sine',attack=.02,pad=false){
+  if(!ctx)return;
+  const o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();o.type=type;o.frequency.value=hz(note);f.type='lowpass';f.frequency.value=pad?950:1800;f.Q.value=.15;
+  o.connect(f);f.connect(g);g.connect(master);if(!pad)g.connect(echo);
+  g.gain.setValueAtTime(.00001,t);g.gain.exponentialRampToValueAtTime(Math.max(.00002,volume),t+attack);g.gain.exponentialRampToValueAtTime(.00001,t+len);
+  o.start(t);o.stop(t+len+.02);
+ }
+ function score(){
+  if(!running||!ctx)return;
+  while(next<ctx.currentTime+3.0){
+   const c=chords[measure%chords.length],p=patterns[measure%patterns.length],t=next;
+   c.forEach((n,i)=>tone(n,t+i*.075,5.75,.026+(chapter>=4?.004:0),'sine',.65,true));
+   tone(c[0]-12,t,5.1,.035,'sine',.8,true);
+   const times=[.65,1.8,3.0,4.0];
+   p.forEach((idx,i)=>{if(chapter===0&&i===3)return;const n=c[idx]+(i===2?24:12);tone(n,t+times[i],1.28,.032+(chapter>=6?.008:0),'triangle',.043);tone(n+12,t+times[i],.52,.005,'sine',.012)});
+   if(chapter>=3&&measure%2===0)tone(c[2]+12,t+4.9,1.3,.018,'sine',.05);
+   next+=5.5;measure++;
+  }
+ }
+ function level(){if(!ctx)return;let t=ctx.currentTime;master.gain.cancelScheduledValues(t);master.gain.setTargetAtTime(enabled&&running?.49:0,t,.16)}
+ function start(){if(!prepare()||running)return;running=true;next=ctx.currentTime+.09;level();score();timer=setInterval(score,800)}
+ function setChapter(n){n=Number(n);if(chapter===n||!Number.isFinite(n))return;chapter=n;if(running&&enabled){const t=ctx.currentTime+.02;const notes=[69,72,76,71,74,67,76,81];tone(notes[n%8],t,.75,.019,'sine',.04);tone(notes[n%8]+7,t+.13,.7,.008,'sine',.04)}}
+ function toggle(){enabled=!enabled;if(enabled){prepare();if(!running)start()}level();return enabled}
+ return {prepare,start,setChapter,toggle,get enabled(){return enabled}};
+}
+
+const frame=document.getElementById('story'),form=document.getElementById('form'),status=document.getElementById('status'),button=document.getElementById('submit'),pw=document.getElementById('pw');
+const secret=new URLSearchParams(location.hash.slice(1)).get('k');
+const player=makeRecapAudio();let unlocked=false,payloadPromise=null;
+const from64=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
+function error(message){status.textContent=message;button.disabled=false;pw.disabled=false;pw.focus()}
+if(!secret||!/^[-_A-Za-z0-9]{43}$/.test(secret)){error('Нужна полная секретная ссылка.');button.disabled=true;pw.disabled=true}
+else if(!window.crypto?.subtle||!window.DecompressionStream){error('Откройте ссылку в актуальном Safari или Chrome через HTTPS.');button.disabled=true;pw.disabled=true}
+form.addEventListener('submit',async e=>{e.preventDefault();if(button.disabled||!secret)return;const attempt=pw.value;button.disabled=true;pw.disabled=true;status.textContent='Открываю историю…';player.prepare();
+ try{
+  payloadPromise??=fetch('payload.json',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>{if(!r.ok)throw new Error('fetch');return r.json()});
+  const p=await payloadPromise;
+  const raw=await crypto.subtle.importKey('raw',new TextEncoder().encode(attempt+'\0'+secret),'PBKDF2',false,['deriveKey']);
+  const aes=await crypto.subtle.deriveKey({name:'PBKDF2',salt:from64(p.salt),iterations:600000,hash:'SHA-256'},raw,{name:'AES-GCM',length:256},false,['decrypt']);
+  const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:from64(p.iv),additionalData:new TextEncoder().encode('recap-v1')},aes,from64(p.data));
+  const html=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  pw.value='';unlocked=true;frame.srcdoc=html;document.body.classList.add('unlocked');player.start();
+ }catch(err){pw.value='';payloadPromise=null;error(err.name==='OperationError'?'Неверный пароль или ссылка.':'Не удалось открыть историю. Проверьте ссылку и подключение.')}
+});
+addEventListener('message',ev=>{if(!unlocked||ev.source!==frame.contentWindow||ev.data?.type!=='recap-audio')return;if(ev.data.action==='chapter')player.setChapter(ev.data.chapter);else if(ev.data.action==='toggle')frame.contentWindow.postMessage({type:'recap-audio-state',enabled:player.toggle()},'*')});
+</script></body></html>
